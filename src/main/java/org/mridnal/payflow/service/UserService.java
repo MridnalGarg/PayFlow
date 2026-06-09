@@ -22,19 +22,15 @@ public class UserService {
         return userRepository.findAll();
     }
 
-    public Optional<Users> getUserByUpiId(String upiId) {
+    public Optional<Users> findUserByUserId(Long userId) {
+        return userRepository.findById(userId);
+    }
+
+    public Optional<Users> findByUpiId(String upiId) {
         return userRepository.findByUpiId(upiId);
     }
 
-    public Optional<Users> getUserByPhoneNumber(String phoneNumber) {
-        return userRepository.findByPhoneNumber(phoneNumber);
-    }
-
-    public Users updateUser(Users user) {
-        return userRepository.save(user);
-    }
-
-    public void deleteUser(Users user) {
-        userRepository.delete(user);
+    public List<Users> getUsersAboveAmount(double amount) {
+        return userRepository.findUsersAboveAmount(amount);
     }
 }

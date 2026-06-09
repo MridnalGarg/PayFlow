@@ -28,6 +28,7 @@ public class Transactions {
         this.receiverUpiId = receiverUpiId;
         this.amount = amount;
         this.note = note;
+        this.dateTime = LocalDateTime.now();
     }
 
     public Long getTransactionId() {

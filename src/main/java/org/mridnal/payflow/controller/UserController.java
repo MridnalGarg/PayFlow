@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/user")
@@ -17,7 +16,7 @@ public class UserController {
     UserService userService;
 
     @PostMapping
-    public ResponseEntity<Users> createUser(@RequestBody Users user) {
+    public ResponseEntity<Users> registerUser(@RequestBody Users user) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(user));
     }
 
@@ -26,31 +25,23 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.OK).body(userService.getAllUsers());
     }
 
-    @GetMapping("/{upiId}")
-    public ResponseEntity<Optional<Users>> getUserByUpiId(@PathVariable String upiId) {
-        return ResponseEntity.ok(userService.getUserByUpiId(upiId));
+    @GetMapping("/{userId}")
+    public ResponseEntity<Users> getUserByUserId(@PathVariable Long userId) {
+        return userService.findUserByUserId(userId)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @GetMapping("?phoneNumber={phoneNumber}")
-    public ResponseEntity<Optional<Users>> getUsersByPhoneNumber(@RequestParam String phoneNumber) {
-        return ResponseEntity.status(HttpStatus.OK).body(userService.getUserByPhoneNumber(phoneNumber));
+    @GetMapping("/upi/{upiId}")
+    public ResponseEntity<Users> getByUpiId(@PathVariable String upiId) {
+        return userService.findByUpiId(upiId)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @PutMapping
-    public ResponseEntity<Users> updateUser(@RequestBody Users users) {
-        return ResponseEntity.status(HttpStatus.OK).body(userService.updateUser(users));
-    }
-
-    @DeleteMapping
-    public ResponseEntity<String> deleteUser(@RequestBody Users users) {
-        boolean isDeleted = false;
-        try {
-            userService.deleteUser(users);
-            isDeleted = true;
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
-        }
-        return ResponseEntity.status(HttpStatus.OK).body("User has been deleted.");
+    @GetMapping("/above")
+    public ResponseEntity<List<Users>> getUsersAboveAmount(@RequestParam Double amount) {
+        return ResponseEntity.status(HttpStatus.OK).body(userService.getUsersAboveAmount(amount));
     }
 
 }
