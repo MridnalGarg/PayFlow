@@ -1,10 +1,7 @@
 package org.mridnal.payflow.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "users")
@@ -12,15 +9,30 @@ public class Users {
     @Id
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long userId;
-    private String name;
-    private String upiId;
-    private String phoneNumber;
-    private double balance;
 
+    @NotBlank(message = "Name cannot be blank")
+    @Size(min = 2, max = 50, message = "Name must be between 2 and 50 characters")
+    private String name;
+
+    @NotBlank(message = "UPI ID cannot be blank")
+    @Pattern(regexp = "^[a-zA-Z0-9.-]+@[a-zA-Z]+$", message = "Invalid UPI ID format (expected format: username@bank)")
+    @Column(unique = true) // Ensures database-level uniqueness for UPI IDs
+    private String upiId;
+
+    @NotBlank(message = "Phone number cannot be blank")
+    // Validates standard 10-digit Indian phone numbers (optionally prefixed with 00)
+    @Pattern(regexp = "^(?:091?)?[6-9]\\d{9}$", message = "Invalid phone number format")
+    @Column(unique = true) // Ensures database-level uniqueness for phone numbers
+    private String phoneNumber;
+
+    @PositiveOrZero(message = "Balance cannot be negative")
+    private Double balance;
+
+    // Constructors
     public Users() {
     }
 
-    public Users(String name, String upiId, String phoneNumber, double balance) {
+    public Users(String name, String upiId, String phoneNumber, Double balance) {
         this.name = name;
         this.upiId = upiId;
         this.phoneNumber = phoneNumber;
@@ -55,11 +67,11 @@ public class Users {
         this.phoneNumber = phoneNumber;
     }
 
-    public double getBalance() {
+    public Double getBalance() {
         return balance;
     }
 
-    public void setBalance(double balance) {
+    public void setBalance(Double balance) {
         this.balance = balance;
     }
 }

@@ -15,5 +15,5 @@ public interface UserRepository extends JpaRepository<Users, Long> {
     Optional<Users> findByUpiId(String upiId);
 
     @Query("SELECT u FROM Users u WHERE u.balance > :amount")
-    List<Users> findUsersAboveAmount(@Param("amount") double amount);
+    List<Users> findUsersAboveAmount(@Param("amount") Double amount);
 }

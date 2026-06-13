@@ -1,5 +1,7 @@
 package org.mridnal.payflow.controller;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.PositiveOrZero;
 import org.mridnal.payflow.entity.Users;
 import org.mridnal.payflow.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +18,7 @@ public class UserController {
     UserService userService;
 
     @PostMapping
-    public ResponseEntity<Users> registerUser(@RequestBody Users user) {
+    public ResponseEntity<Users> registerUser(@Valid @RequestBody Users user) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(user));
     }
 
@@ -40,7 +42,7 @@ public class UserController {
     }
 
     @GetMapping("/above")
-    public ResponseEntity<List<Users>> getUsersAboveAmount(@RequestParam Double amount) {
+    public ResponseEntity<List<Users>> getUsersAboveAmount(@RequestParam @PositiveOrZero Double amount) {
         return ResponseEntity.status(HttpStatus.OK).body(userService.getUsersAboveAmount(amount));
     }
 

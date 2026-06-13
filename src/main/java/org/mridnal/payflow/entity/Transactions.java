@@ -1,10 +1,7 @@
 package org.mridnal.payflow.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 import java.time.LocalDateTime;
 
@@ -14,21 +11,37 @@ public class Transactions {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long transactionId;
+
+    @NotBlank(message = "Sender UPI ID is required")
+    @Pattern(regexp = "^[a-zA-Z0-9.-]+@[a-zA-Z]+$", message = "Invalid Sender UPI ID format")
     private String senderUpiId;
+
+    @NotBlank(message = "Receiver UPI ID is required")
+    @Pattern(regexp = "^[a-zA-Z0-9.-]+@[a-zA-Z]+$", message = "Invalid Receiver UPI ID format")
     private String receiverUpiId;
-    private double amount;
+
+    @Positive(message = "Transaction amount must be greater than zero")
+    private Double amount;
+
+    @Size(max = 50, message = "Note cannot exceed 50 characters")
     private String note;
+
+    @PastOrPresent(message = "Transaction date cannot be in the future")
     private LocalDateTime dateTime;
+
+    @PrePersist
+    protected void onCreate() {
+        this.dateTime = LocalDateTime.now();
+    }
 
     public Transactions() {
     }
 
-    public Transactions(String senderUpiId, String receiverUpiId, double amount, String note) {
+    public Transactions(String senderUpiId, String receiverUpiId, Double amount, String note) {
         this.senderUpiId = senderUpiId;
         this.receiverUpiId = receiverUpiId;
         this.amount = amount;
         this.note = note;
-        this.dateTime = LocalDateTime.now();
     }
 
     public Long getTransactionId() {
@@ -51,11 +64,11 @@ public class Transactions {
         this.receiverUpiId = receiverUpiId;
     }
 
-    public double getAmount() {
+    public Double getAmount() {
         return amount;
     }
 
-    public void setAmount(double amount) {
+    public void setAmount(Double amount) {
         this.amount = amount;
     }
 
